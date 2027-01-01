@@ -1,0 +1,24 @@
+name: i129426-netprobe
+on:
+  push:
+    branches: [i129426-netprobe]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe public Jenkins and clone-linters console
+        run: |
+          set +e
+          for u in \
+            https://jenkins.symbolsyndicate.us/whoAmI/api/json \
+            https://jenkins.symbolsyndicate.us/job/Symbol/job/generated/job/symbol/job/linters/job/dev/2055/consoleText \
+            https://jenkins.symbolsyndicate.us/job/Symbol/job/generated/job/symbol/job/linters/api/json \
+            https://3.221.28.174/whoAmI/api/json ; do
+            echo "===== URL=$u"
+            curl -sk --connect-timeout 10 --max-time 25 -w '\nHTTP=%{http_code} remote_ip=%{remote_ip}\n' "$u" -o /tmp/resp.txt
+            head -c 30000 /tmp/resp.txt
+            echo
+          done
